@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32-CAM Object Detection - Edge Impulse</title>
+    <style>
+        /* ===== FLOATING BACKGROUND TEXT ===== */
+        .floating-bg-text {
+            position: fixed;
+            font-size: 4rem;
+            font-weight: bold;
+            opacity: 0.08;
+            pointer-events: none;
+            z-index: 0;
+            white-space: nowrap;
+            letter-spacing: 2px;
+            user-select: none;
+        }
+
+        /* Light Mode - Black Text */
+        [data-theme="light"] .floating-bg-text {
+            color: #000000;
+        }
+
+        /* Dark Mode - White Text */
+        [data-theme="dark"] .floating-bg-text {
+            color: #ffffff;
+        }
+
+        /* Left side text - goes up and down */
+        .floating-left {
+            left: 2%;
+            top: 10vh;
+            animation: float-vertical 8s ease-in-out infinite;
+        }
+
+        /* Right side text - goes up and down */
+        .floating-right {
+            right: 2%;
+            top: 20vh;
+            animation: float-vertical 10s ease-in-out infinite;
+        }
+
+        /* Vertical floating animation */
+        @keyframes float-vertical {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(100px);
+            }
+        }
+
+        /* Different speeds for each */
+        .float-delay-1 { animation-delay: 0s; }
+        .float-delay-2 { animation-delay: 1s; }
+        .float-delay-3 { animation-delay: 2s; }
+        .float-delay-4 { animation-delay: 3s; }
+        .float-delay-5 { animation-delay: 4s; }
+        .float-delay-6 { animation-delay: 5s; }
+
+        /* Hide on mobile */
+        @media (max-width: 768px) {
+            .floating-bg-text {
+                display: none;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="dark">
+    <!-- FLOATING BACKGROUND TEXT - FOLLOWS YOU EVERYWHERE -->
+    <div class="floating-bg-text floating-left float-delay-1">MuNNi</div>
+    <div class="floating-bg-text floating-right float-delay-2">aarvinipatinini</div>
+    <div class="floating-bg-text floating-left float-delay-3">Object Detection</div>
+    <div class="floating-bg-text floating-right float-delay-4">Divendr bhai hamse na miloge?</div>
+    <div class="floating-bg-text floating-left float-delay-5">Edging skibi</div>
+    <div class="floating-bg-text floating-right float-delay-6">🚀 Deploy</div>
+
+    <!-- Theme Toggle -->
+    <div class="theme-toggle">
+        <button id="theme-btn" class="theme-btn" onclick="toggleTheme()">
+            <span class="theme-icon">🌙</span>
+        </button>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <span class="neon-text">🎥 ESP32-CAM</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link active">Home</a></li>
+                <li><a href="#overview" class="nav-link">Overview</a></li>
+                <li><a href="#hardware" class="nav-link">Hardware</a></li>
+                <li><a href="#guide" class="nav-link">Guide</a></li>
+                <li><a href="#code" class="nav-link">Code</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1 class="neon-title">ESP32-CAM<br/>Object Detection</h1>
+            <p class="neon-subtitle">Real-Time AI Detection on Tiny Microcontroller</p>
+            <button class="btn-primary" onclick="scrollToSection('overview')">Start Learning →</button>
+        </div>
+        <div class="hero-background">
+            <div class="neon-box"></div>
+            <div class="neon-circle"></div>
+        </div>
+    </section>
+
+    <!-- Overview Section -->
+    <section id="overview" class="section">
+        <div class="container">
+            <h2 class="section-title">What's This Project?</h2>
+            <div class="content-grid">
+                <div class="content-card">
+                    <div class="card-icon">🎯</div>
+                    <h3>Object Detection</h3>
+                    <p>Train AI to recognize objects using your camera. Works completely offline on a tiny $10 chip!</p>
+                </div>
+                <div class="content-card">
+                    <div class="card-icon">⚡</div>
+                    <h3>No Internet Needed</h3>
+                    <p>Once trained, everything runs locally. No cloud, no WiFi required. Pure edge computing power.</p>
+                </div>
+                <div class="content-card">
+                    <div class="card-icon">📸</div>
+                    <h3>Real-Time Results</h3>
+                    <p>See detection results instantly on your OLED screen. Works at 2-3 FPS with high accuracy.</p>
+                </div>
+            </div>
+
+            <div class="features-box">
+                <h3>Why This Project Rocks</h3>
+                <ul class="feature-list">
+                    <li class="neon-item">💪 Learn Machine Learning basics hands-on</li>
+                    <li class="neon-item">🔧 Build with affordable hardware</li>
+                    <li class="neon-item">🚀 Deploy AI to edge devices</li>
+                    <li class="neon-item">🎓 Perfect for makers & hobbyists</li>
+                    <li class="neon-item">🌍 Works completely offline</li>
+                </ul>
+            </div>
+
+            <div class="info-box">
+                <p>Based on <a href="https://circuitdigest.com/microcontroller-projects/object-recognition-using-esp32-cam-and-edge-impulse" target="_blank" class="neon-link">CircuitDigest's Original Tutorial →</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hardware Section -->
+    <section id="hardware" class="section dark-section">
+        <div class="container">
+            <h2 class="section-title">Get Your Hardware Ready</h2>
+            
+            <div class="hardware-grid">
+                <div class="hardware-card">
+                    <h3>🔌 ESP32-CAM</h3>
+                    <p>Tiny computer with camera (~$10)</p>
+                </div>
+                <div class="hardware-card">
+                    <h3>🔗 USB Programmer</h3>
+                    <p>FTDI cable to upload code (~$5)</p>
+                </div>
+                <div class="hardware-card">
+                    <h3>📱 OLED Screen</h3>
+                    <p>0.96" I2C display (Optional, ~$3)</p>
+                </div>
+                <div class="hardware-card">
+                    <h3>🎛️ Jumper Wires</h3>
+                    <p>For connecting everything (Already have?)</p>
+                </div>
+            </div>
+
+            <h3 class="subsection-title">Circuit Wiring Diagram</h3>
+            <div class="circuit-container">
+                <img src="https://files.catbox.moe/gln7i9.webp" alt="ESP32-CAM Circuit Diagram" class="circuit-image">
+                <p class="circuit-caption">Follow this diagram to connect all your parts together</p>
+            </div>
+
+            <h3 class="subsection-title">How The Real Setup Looks</h3>
+            <div class="circuit-container">
+                <img src="https://files.catbox.moe/48ss7b.webp" alt="ESP32-CAM Setup" class="circuit-image">
+                <p class="circuit-caption">Your finished project will look something like this</p>
+            </div>
+
+            <h3 class="subsection-title">Connection Guide (Simple!)</h3>
+            <div class="connections-grid">
+                <div class="connection-box">
+                    <h4>Connect ESP32-CAM to USB Programmer</h4>
+                    <code>
+GND wire → GND<br>
+5V wire → VCC<br>
+TX wire → RX<br>
+RX wire → TX
+                    </code>
+                </div>
+                <div class="connection-box">
+                    <h4>Connect OLED Screen to ESP32</h4>
+                    <code>
+White wire (SDA) → GPIO 15<br>
+Yellow wire (SCL) → GPIO 14<br>
+Black wire (GND) → GND<br>
+Red wire (VCC) → 3.3V
+                    </code>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Complete Guide Section -->
+    <section id="guide" class="section">
+        <div class="container">
+            <h2 class="section-title">Baby Steps Guide (Super Simple!)</h2>
+            
+            <div class="guide-tabs">
+                <button class="tab-btn active" onclick="openTab(event, 'phase1')">Step 1: Get Parts</button>
+                <button class="tab-btn" onclick="openTab(event, 'phase2')">Step 2: Connect</button>
+                <button class="tab-btn" onclick="openTab(event, 'phase3')">Step 3: Gather Images</button>
+                <button class="tab-btn" onclick="openTab(event, 'phase4')">Step 4: Train AI</button>
+                <button class="tab-btn" onclick="openTab(event, 'phase5')">Step 5: Upload Code</button>
+            </div>
+
+            <!-- Phase 1: Get Components -->
+            <div id="phase1" class="tab-content active">
+                <h3>Step 1: Gather All The Components You Need</h3>
+                <p><strong>What we're doing:</strong> Before we do ANYTHING, we need to buy all the parts. Don't skip this step!</p>
+                
+                <div class="checklist">
+                    <h4>✅ Things You Need To Buy:</h4>
+                    <label><input type="checkbox"> <strong>ESP32-CAM</strong> - The brain of this project (~$10 on Amazon/eBay)</label>
+                    <label><input type="checkbox"> <strong>USB-FTDI Programmer</strong> - To upload code to ESP32 (~$5)</label>
+                    <label><input type="checkbox"> <strong>OLED Display 0.96"</strong> - To see results (Optional but COOL! ~$3)</label>
+                    <label><input type="checkbox"> <strong>Jumper Wires</strong> - Female to Female, Male to Female (~$3)</label>
+                    <label><input type="checkbox"> <strong>Breadboard</strong> - To connect wires (Optional, ~$2)</label>
+                    <label><input type="checkbox"> <strong>USB Cable</strong> - For power (probably have it already)</label>
+                </div>
+
+                <div class="method-box">
+                    <h4>Where To Buy?</h4>
+                    <p>🛒 <strong>Amazon:</strong> Search "ESP32-CAM" or "ESP-CAM WIFI" - usually $8-12</p>
+                    <p>🛒 <strong>AliExpress:</strong> Cheaper but slower (2-3 weeks delivery) - $5-8</p>
+                    <p>🛒 <strong>eBay:</strong> Good prices, faster shipping</p>
+                    <p>💡 <strong>Pro Tip:</strong> Buy a bundle with USB programmer + ESP32-CAM together (saves money!)</p>
+                    <span class="badge">Total Cost: $20-30</span>
+                </div>
+
+                <div class="deploy-step">
+                    <h4>What NOT To Buy</h4>
+                    <p>❌ Don't buy "Arduino" - we need ESP32-CAM specifically!<br>
+                    ❌ Don't buy just any OLED - get the 0.96" I2C one (small, cheap)<br>
+                    ❌ Don't buy micro USB - the ESP32-CAM uses a weird connector (that's why we need FTDI)</p>
+                </div>
+            </div>
+
+            <!-- Phase 2: Connect Hardware -->
+            <div id="phase2" class="tab-content">
+                <h3>Step 2: Connect Everything Together (Hardware Setup)</h3>
+                <p><strong>What we're doing:</strong> Wire up all the parts so they can talk to each other. Careful with the wires!</p>
+
+                <div class="step-box">
+                    <span class="step-number">1</span>
+                    <div class="step-content">
+                        <h4>Connect USB Programmer to Computer</h4>
+                        <p>Plug the FTDI programmer into your laptop USB port. Your computer should recognize it automatically.</p>
+                    </div>
+                </div>
+
+                <div class="step-box">
+                    <span class="step-number">2</span>
+                    <div class="step-content">
+                        <h4>Wire ESP32-CAM to FTDI Programmer</h4>
+                        <p>Look at the circuit diagram above. Connect 4 wires: GND, 5V, TX, RX</p>
+                    </div>
+                </div>
+
+                <div class="step-box">
+                    <span class="step-number">3</span>
+                    <div class="step-content">
+                        <h4>Wire OLED Screen to ESP32 (Optional but awesome!)</h4>
+                        <p>Connect 4 more wires from OLED: SDA, SCL, GND, VCC (see diagram above)</p>
+                    </div>
+                </div>
+
+                <div class="step-box">
+                    <span class="step-number">4</span>
+                    <div class="step-content">
+                        <h4>Check Your Wires (Double Check!)</h4>
+                        <p>Make sure every wire is in the RIGHT place. One mistake = broken ESP32! Take a photo of your setup.</p>
+                    </div>
+                </div>
+
+                <div class="deploy-step">
+                    <h4>⚠️ IMPORTANT: Verify Connection</h4>
+                    <p>Open Device Manager (Windows) or System Report (Mac) → Look for USB device. If you see "FTDI" - you're connected! ✅</p>
+                </div>
+            </div>
+
+            <!-- Phase 3: Gather Images -->
+            <div id="phase3" class="tab-content">
+                <h3>Step 3: Gather Training Images</h3>
+                <p><strong>What we're doing:</strong> Take 50+ photos of objects you want to detect. This teaches the AI what to look for.</p>
+
+                <div class="method-box">
+                    <h4>🏃 Fastest (10 minutes) - Download from Google Images</h4>
+                    <p>1. Go to Google Images<br>2. Search "apple" (or whatever you want to detect)<br>3. Download 50+ images<br>4. Put in a folder</p>
+                    <span class="badge">Speed: 10 min</span>
+                </div>
+
+                <div class="method-box">
+                    <h4>⭐ Better (20 minutes) - Use Your Phone Camera</h4>
+                    <p>1. Take 50+ photos of the real object from different angles<br>2. Different lighting, different distances<br>3. Transfer to computer</p>
+                    <span class="badge">Quality: BEST</span>
+                </div>
+
+                <div class="method-box">
+                    <h4>🎥 Professional (30 minutes) - Use ESP32-CAM Itself</h4>
+                    <p>1. Upload WiFi camera example to ESP32<br>2. Access ESP32 IP on browser<br>3. Click button 50+ times to capture photos<br>4. Download all photos</p>
+                    <span class="badge">Pro: Most Data</span>
+                </div>
+
+                <div class="checklist">
+                    <h4>Before Moving Forward, Make SURE:</h4>
+                    <label><input type="checkbox"> ✓ Have 50+ photos minimum</label>
+                    <label><input type="checkbox"> ✓ Object is CLEAR in each photo</label>
+                    <label><input type="checkbox"> ✓ Good lighting (not dark!)</label>
+                    <label><input type="checkbox"> ✓ Photos from different angles</label>
+                    <label><input type="checkbox"> ✓ Different distances (close & far)</label>
+                    <label><input type="checkbox"> ✓ No watermarks on images</label>
+                    <label><input type="checkbox"> ✓ All in ONE folder on computer</label>
+                </div>
+            </div>
+
+            <!-- Phase 4: Train AI -->
+            <div id="phase4" class="tab-content">
+                <h3>Step 4: Train Your AI Model (Online!)</h3>
+                <p><strong>What we're doing:</strong> Use FREE Edge Impulse service to teach the AI. It looks at your photos and learns!</p>
+
+                <div class="step-box">
+                    <span class="step-number">1</span>
+                    <div class="step-content">
+                        <h4>Create Free Account</h4>
+                        <p>Go to <strong>edgeimpulse.com</strong> → Click "Sign Up" → Create FREE account</p>
+                    </div>
+                </div>
+
+                <div class="step-box">
+                    <span class="step-number">2</span>
+                    <div class="step-content">
+                        <h4>Create New Project</h4>
+                        <p>Click "Create new project" → Name it "MyDetector" → Select "Object Detection"</p>
+                    </div>
+                </div>
+
+                <div class="step-box">
+                    <span class="step-number">3</span>
+                    <div class="step-content">
+                        <h4>Upload Your Photos</h4>
+                        <p>"Data Acquisition" → "Upload Data" → Select your folder with 50+ photos → Upload</p>
+                    </div>
+                </div>
+
+                <div class="step-box">
+                    <span class="step-number">4</span>
+                    <div class="step-content">
+                        <h4>Draw Boxes Around Objects</h4>
+                        <p>For each photo: Click → Draw box around object → Type name (like "apple") → Save</p>
+                    </div>
+                </div>
+
+                <div class="step-box">
+                    <span class="step-number">5</span>
+                    <div class="step-content">
+                        <h4>Create Impulse (The Recipe)</h4>
+                        <p>"Impulse Design" → Set image size 96×96 → Add Image block → Add "Object Detection" → Save</p>
+                    </div>
+                </div>
+
+                <div class="step-box">
+                    <span class="step-number">6</span>
+                    <div class="step-content">
+                        <h4>Train the Model</h4>
+                        <p>Click "Train model" → Wait 5 minutes → Watch accuracy go UP! 🚀</p>
+                    </div>
+                </div>
+
+                <div class="step-box">
+                    <span class="step-number">7</span>
+                    <div class="step-content">
+                        <h4>Download for Arduino</h4>
+                        <p>"Deployment" → "Arduino Library" → Download ZIP → Save it safely!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 5: Upload Code -->
+            <div id="phase5" class="tab-content">
+                <h3>Step 5: Upload Code To ESP32</h3>
+                <p><strong>What we're doing:</strong> Put the AI brain + camera code onto the ESP32 microcontroller.</p>
+
+                <div class="deploy-step">
+                    <h4>Step A: Install Arduino IDE</h4>
+                    <p>1. Download from arduino.cc<br>2. Install (takes 5 minutes)<br>3. Open it</p>
+                </div>
+
+                <div class="deploy-step">
+                    <h4>Step B: Add ESP32 Board</h4>
+                    <p>1. Arduino → Preferences<br>2. Find "Board Manager URLs"<br>3. Paste: https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json<br>4. Tools → Board Manager → Search "ESP32" → Install</p>
+                </div>
+
+                <div class="deploy-step">
+                    <h4>Step C: Install Your AI Library</h4>
+                    <p>1. Extract the ZIP you downloaded from Edge Impulse<br>2. Find the folder with "_inferencing" in the name<br>3. Copy to: Documents → Arduino → libraries<br>4. Restart Arduino IDE</p>
+                </div>
+
+                <div class="deploy-step">
+                    <h4>Step D: Open Example Code</h4>
+                    <p>Arduino IDE → File → Examples → [Your Project Name] → [example_code] → Click</p>
+                </div>
+
+                <div class="deploy-step">
+                    <h4>Step E: Set Camera Type</h4>
+                    <p>Find this line and change it:<br><code>#define CAMERA_MODEL_AI_THINKER</code></p>
+                </div>
+
+                <div class="deploy-step">
+                    <h4>Step F: Select Board & Port</h4>
+                    <p>1. Tools → Board → "ESP32 Wrover Module"<br>2. Tools → Port → Select COM port (like COM3)<br>3. Click UPLOAD button</p>
+                </div>
+
+                <div class="deploy-step">
+                    <h4>Step G: WAIT!</h4>
+                    <p>Arduino will show progress... when it says "Done uploading" = SUCCESS! 🎉 Your AI is now on the ESP32!</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Code Section -->
+    <section id="code" class="section dark-section">
+        <div class="container">
+            <h2 class="section-title">Arduino Code</h2>
+            
+            <div class="code-preview-main">
+                <h3>Complete Arduino Sketch</h3>
+                <p>This is the actual code to upload to your ESP32-CAM. We've added OLED display support!</p>
+                
+                <div class="code-box">
+                    <pre><code>/*
+*ESP32 cam object detection code
+* by circuitdigest on 27-June-2024
+* Modified for beginners
+*/
+
+#include &lt;xxxx_inferencing.h&gt; // Replace xxxx with your project name
+#include "edge-impulse-sdk/dsp/image/image.hpp"
+#include "esp_camera.h"
+
+// ===== CAMERA CONFIG =====
+#define CAMERA_MODEL_AI_THINKER
+
+#if defined(CAMERA_MODEL_AI_THINKER)
+#define PWDN_GPIO_NUM 32
+#define RESET_GPIO_NUM -1
+#define XCLK_GPIO_NUM 0
+#define SIOD_GPIO_NUM 26
+#define SIOC_GPIO_NUM 27
+#define Y9_GPIO_NUM 35
+#define Y8_GPIO_NUM 34
+#define Y7_GPIO_NUM 39
+#define Y6_GPIO_NUM 36
+#define Y5_GPIO_NUM 21
+#define Y4_GPIO_NUM 19
+#define Y3_GPIO_NUM 18
+#define Y2_GPIO_NUM 5
+#define VSYNC_GPIO_NUM 25
+#define HREF_GPIO_NUM 23
+#define PCLK_GPIO_NUM 22
+#else
+#error "Camera model not selected"
+#endif
+
+// ===== OLED DISPLAY CONFIG =====
+#include &lt;Wire.h&gt;
+#include &lt;Adafruit_GFX.h&gt;
+#include &lt;Adafruit_SSD1306.h&gt;
+
+#define I2C_SDA 15
+#define I2C_SCL 14
+TwoWire I2Cbus = TwoWire(0);
+
+#define SCREEN_WIDTH 128
+#define SCREEN_HEIGHT 64
+#define OLED_RESET -1
+#define SCREEN_ADDRESS 0x3C
+
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &I2Cbus, OLED_RESET);
+
+// Full code continues from Edge Impulse library...
+// Copy the rest from the example in Step 5!</code></pre>
+                </div>
+
+                <p class="code-info">👆 Use the complete code from Edge Impulse example after installing your library</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="section">
+        <div class="container">
+            <h2 class="section-title">Questions? We Got Answers</h2>
+            
+            <div class="faq-container">
+                <div class="faq-item">
+                    <h4 class="faq-question">Can I detect different objects?</h4>
+                    <p class="faq-answer">YES! Train on anything - fruits, animals, faces, cars, plants, etc. Just follow the same 5 steps with different photos.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h4 class="faq-question">Do I need WiFi after training?</h4>
+                    <p class="faq-answer">NO! Everything runs offline on ESP32. WiFi only needed during training on Edge Impulse website.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h4 class="faq-question">Is OLED screen necessary?</h4>
+                    <p class="faq-answer">NO, but it's COOL! You can use Serial Monitor instead. OLED makes it portable.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h4 class="faq-question">How accurate is it?</h4>
+                    <p class="faq-answer">With 50+ quality photos, you get 85%+ accuracy. Better photos = smarter AI!</p>
+                </div>
+
+                <div class="faq-item">
+                    <h4 class="faq-question">How long does battery last?</h4>
+                    <p class="faq-answer">ESP32 uses 200-300mA. A 5000mAh power bank = 15-20 hours of use.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h4 class="faq-question">What if something breaks?</h4>
+                    <p class="faq-answer">ESP32-CAM only costs $10! Just buy another one. No biggie.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Resources Section -->
+    <section class="section dark-section">
+        <div class="container">
+            <h2 class="section-title">Useful Links</h2>
+            <div class="resources-grid">
+                <a href="https://www.edgeimpulse.com/" target="_blank" class="resource-card">
+                    <h3>🚀 Edge Impulse</h3>
+                    <p>Free ML training platform</p>
+                </a>
+                <a href="https://docs.edgeimpulse.com/" target="_blank" class="resource-card">
+                    <h3>📚 Documentation</h3>
+                    <p>Detailed guide & tutorials</p>
+                </a>
+                <a href="https://circuitdigest.com/microcontroller-projects/object-recognition-using-esp32-cam-and-edge-impulse" target="_blank" class="resource-card">
+                    <h3>💡 Original Article</h3>
+                    <p>Full project writeup</p>
+                </a>
+                <a href="https://www.arduino.cc/en/software" target="_blank" class="resource-card">
+                    <h3>💻 Arduino IDE</h3>
+                    <p>Download IDE to code</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>&copy; 2025 ESP32-CAM Object Detection | Built with Neon ✨</p>
+        <p>Based on <a href="https://circuitdigest.com/" target="_blank">CircuitDigest</a> | Edge AI Made Easy</p>
+        <div class="footer-credit">🌟 Website Made by Atharv 🌟</div>
+    </footer>
+
+    <script>
+        // Theme toggle
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeIcon();
+        }
+
+        function updateThemeIcon() {
+            const btn = document.getElementById('theme-btn');
+            const isDark = document.body.getAttribute('data-theme') === 'dark';
+            btn.innerHTML = isDark ? '☀️' : '🌙';
+        }
+
+        // Tab functionality
+        function openTab(evt, tabName) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => content.classList.remove('active'));
+            
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            evt.currentTarget.classList.add('active');
+        }
+
+        // Scroll to section
+        function scrollToSection(id) {
+            const element = document.getElementById(id);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set theme from localStorage
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.body.setAttribute('data-theme', savedTheme);
+            updateThemeIcon();
+
+            // Active nav link on scroll
+            const sections = document.querySelectorAll('section');
+            const navLinks = document.querySelectorAll('.nav-link');
+
+            window.addEventListener('scroll', () => {
+                let current = '';
+                sections.forEach(section => {
+                    const sectionTop = section.offsetTop;
+                    if (pageYOffset >= sectionTop - 100) {
+                        current = section.getAttribute('id');
+                    }
+                });
+
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('href').slice(1) === current) {
+                        link.classList.add('active');
+                    }
+                });
+            });
+        });
+
+        // Hamburger menu toggle
+        const hamburger = document.querySelector('.hamburger');
+        const navMenu = document.querySelector('.nav-menu');
+
+        if (hamburger) {
+            hamburger.addEventListener('click', () => {
+                navMenu.classList.toggle('active');
+                hamburger.classList.toggle('active');
+            });
+        }
+
+        // Close menu when link is clicked
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                navMenu.classList.remove('active');
+                hamburger.classList.remove('active');
+            });
+        });
+    </script>
+</body>
+</html>
